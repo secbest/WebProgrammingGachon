@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Week 12 - Web Programming</title>
+  <link rel="stylesheet" href="../assets/index-glass.css">
+  <style>
+    /* status dot + corner planet (static, no endless animation) */
+    .item-link { position: relative; padding-left: 48px; }
+    .item-link::before {
+      content: ""; position: absolute; left: 20px; top: 50%; width: 10px; height: 10px; margin-top: -5px;
+      border-radius: 50%; background: #6ee7ff; box-shadow: 0 0 0 4px rgba(110,231,255,.18);
+    }
+    .container::after {
+      content: ""; position: absolute; top: 22px; right: 26px; width: 20px; height: 20px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff, #a78bfa); box-shadow: 0 0 14px #a78bfa;
+    }
+    .header { padding-right: 40px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="header">
+      <h1>Week 12</h1>
+      <a class="back-link" href="../index.html">← Back to Main</a>
+    </div>
+
+    <input id="search" type="search" placeholder="Filter exercises by title" aria-label="Filter links">
+
+    <nav class="section-list" aria-label="Week 12 React work">
+      <section class="section" aria-labelledby="g-cart">
+        <h2 id="g-cart">🛒 Monday · Homework: Interactive Shopping Cart <span class="count">2</span></h2>
+        <a class="item-link" href="week12_monday/shopping-cart/demo/index.html" target="_blank" rel="noopener">Live demo - Interactive Shopping Cart<span class="sr-only"> (opens in a new tab)</span></a>
+        <a class="item-link" href="https://github.com/secbest/WebProgrammingGachon/tree/main/week12/week12_monday/shopping-cart" target="_blank" rel="noopener">Source code - shopping-cart (ShoppingCart, ProductList, CartPanel)<span class="sr-only"> (opens in a new tab)</span></a>
+      </section>
+      <section class="section" aria-labelledby="g-fex">
+        <h2 id="g-fex">🧪 Monday · React State Practice Exercises 1-3 <span class="count">2</span></h2>
+        <a class="item-link" href="week12_monday/exercises/demo/index.html" target="_blank" rel="noopener">Live demo - Toggle visibility, Task list, ScoreBoard<span class="sr-only"> (opens in a new tab)</span></a>
+        <a class="item-link" href="https://github.com/secbest/WebProgrammingGachon/tree/main/week12/week12_monday/exercises/src" target="_blank" rel="noopener">Source code - ToggleDetail, TaskList, ScoreBoard (boolean state, array state, lifting state)<span class="sr-only"> (opens in a new tab)</span></a>
+      </section>
+      <section class="section" aria-labelledby="g-wx">
+        <h2 id="g-wx">🌦️ Friday · Homework: Weather Dashboard <span class="count">2</span></h2>
+        <a class="item-link" href="week12_friday/weather-dashboard/demo/index.html" target="_blank" rel="noopener">Live demo - Weather Dashboard (Open-Meteo, useEffect fetch)<span class="sr-only"> (opens in a new tab)</span></a>
+        <a class="item-link" href="https://github.com/secbest/WebProgrammingGachon/tree/main/week12/week12_friday/weather-dashboard" target="_blank" rel="noopener">Source code - weather-dashboard<span class="sr-only"> (opens in a new tab)</span></a>
+      </section>
+      <section class="section" aria-labelledby="g-fx">
+        <h2 id="g-fx">⏱️ Friday · React Effects Practice Exercises 1-3 <span class="count">2</span></h2>
+        <a class="item-link" href="week12_friday/exercises/demo/index.html" target="_blank" rel="noopener">Live demo - Title sync, Fetch a user, Stopwatch<span class="sr-only"> (opens in a new tab)</span></a>
+        <a class="item-link" href="https://github.com/secbest/WebProgrammingGachon/tree/main/week12/week12_friday/exercises/src" target="_blank" rel="noopener">Source code - TitleEditor, UserProfile, Stopwatch<span class="sr-only"> (opens in a new tab)</span></a>
+      </section>
+    </nav>
+
+    <p id="empty-state">No matching exercises found.</p>
+  </main>
+
+  <script>
+    const search = document.getElementById("search");
+    const links = [...document.querySelectorAll(".item-link")];
+    const emptyState = document.getElementById("empty-state");
+
+    search.addEventListener("input", (event) => {
+      const query = event.target.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      links.forEach((link) => {
+        const visible = link.textContent.toLowerCase().includes(query) || link.getAttribute("href").toLowerCase().includes(query);
+        link.style.display = visible ? "block" : "none";
+        if (visible) visibleCount += 1;
+      });
+
+      emptyState.style.display = visibleCount ? "none" : "block";
+    });
+  </script>
+</body>
+</html>
