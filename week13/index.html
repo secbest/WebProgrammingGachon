@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Week 13 - Web Programming</title>
+  <link rel="stylesheet" href="../assets/index-glass.css">
+  <style>
+    /* status dot + corner planet (static, no endless animation) */
+    .item-link { position: relative; padding-left: 48px; }
+    .item-link::before {
+      content: ""; position: absolute; left: 20px; top: 50%; width: 10px; height: 10px; margin-top: -5px;
+      border-radius: 50%; background: #6ee7ff; box-shadow: 0 0 0 4px rgba(110,231,255,.18);
+    }
+    .container::after {
+      content: ""; position: absolute; top: 22px; right: 26px; width: 20px; height: 20px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff, #a78bfa); box-shadow: 0 0 14px #a78bfa;
+    }
+    .header { padding-right: 40px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="header">
+      <h1>Week 13</h1>
+      <a class="back-link" href="../index.html">← Back to Main</a>
+    </div>
+
+    <input id="search" type="search" placeholder="Filter exercises by title" aria-label="Filter links">
+
+    <nav class="section-list" aria-label="Week 13 React forms work">
+      <section class="section" aria-labelledby="g-spe">
+        <h2 id="g-spe">🎓 Monday · Homework: Student Profile Editor <span class="count">2</span></h2>
+        <a class="item-link" href="week13_monday/student-profile-editor/demo/index.html" target="_blank" rel="noopener">Live demo - Student Profile Editor (validation, bio counter, photo preview, skill tags)<span class="sr-only"> (opens in a new tab)</span></a>
+        <a class="item-link" href="https://github.com/secbest/WebProgrammingGachon/tree/main/week13/week13_monday/student-profile-editor" target="_blank" rel="noopener">Source code - student-profile-editor<span class="sr-only"> (opens in a new tab)</span></a>
+      </section>
+      <section class="section" aria-labelledby="g-fex">
+        <h2 id="g-fex">📝 Monday · React Forms Practice Exercises 1-3 <span class="count">2</span></h2>
+        <a class="item-link" href="week13_monday/exercises/demo/index.html" target="_blank" rel="noopener">Live demo - Character counter, Contact form, Skills checklist<span class="sr-only"> (opens in a new tab)</span></a>
+        <a class="item-link" href="https://github.com/secbest/WebProgrammingGachon/tree/main/week13/week13_monday/exercises/src" target="_blank" rel="noopener">Source code - BioField, ContactForm, SkillPicker<span class="sr-only"> (opens in a new tab)</span></a>
+      </section>
+      <section class="section" aria-labelledby="g-msr">
+        <h2 id="g-msr">🧭 Monday · Code Challenge: Multi-Step Registration <span class="count">2</span></h2>
+        <a class="item-link" href="week13_monday/multi-step-registration/demo/index.html" target="_blank" rel="noopener">Live demo - 3-step registration wizard<span class="sr-only"> (opens in a new tab)</span></a>
+        <a class="item-link" href="https://github.com/secbest/WebProgrammingGachon/tree/main/week13/week13_monday/multi-step-registration" target="_blank" rel="noopener">Source code - multi-step-registration<span class="sr-only"> (opens in a new tab)</span></a>
+      </section>
+      <section class="section" aria-labelledby="g-cff">
+        <h2 id="g-cff">⭐ Monday · Video Lecture Practice Challenge: Course Feedback Form <span class="count">2</span></h2>
+        <a class="item-link" href="week13_monday/course-feedback-form/demo/index.html" target="_blank" rel="noopener">Live demo - Course Feedback Form<span class="sr-only"> (opens in a new tab)</span></a>
+        <a class="item-link" href="https://github.com/secbest/WebProgrammingGachon/tree/main/week13/week13_monday/course-feedback-form" target="_blank" rel="noopener">Source code - course-feedback-form<span class="sr-only"> (opens in a new tab)</span></a>
+      </section>
+    </nav>
+
+    <p id="empty-state">No matching exercises found.</p>
+  </main>
+
+  <script>
+    const search = document.getElementById("search");
+    const links = [...document.querySelectorAll(".item-link")];
+    const emptyState = document.getElementById("empty-state");
+
+    search.addEventListener("input", (event) => {
+      const query = event.target.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      links.forEach((link) => {
+        const visible = link.textContent.toLowerCase().includes(query) || link.getAttribute("href").toLowerCase().includes(query);
+        link.style.display = visible ? "block" : "none";
+        if (visible) visibleCount += 1;
+      });
+
+      emptyState.style.display = visibleCount ? "none" : "block";
+    });
+  </script>
+</body>
+</html>
