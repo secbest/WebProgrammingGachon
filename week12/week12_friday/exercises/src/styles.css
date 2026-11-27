@@ -34,3 +34,6 @@ input { flex: 1; font: inherit; padding: 8px 12px; color: var(--text); backgroun
 .card .button { margin-right: 8px; margin-bottom: 8px; }
 .notice { margin: 0 0 12px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--line); color: var(--muted); }
 .notice.running { border-color: var(--accent); color: var(--text); font-weight: 600; }
+.field { display: grid; gap: 4px; margin-bottom: 12px; }
+.field label { font-weight: 600; }
+select { font: inherit; padding: 8px 12px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; max-width: 240px; }

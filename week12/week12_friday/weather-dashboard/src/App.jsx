@@ -59,7 +59,7 @@ export default function App() {
     }
     const lat = Number(latitude)
     const lon = Number(longitude)
-    setPlace({ name: `${lat}, ${lon}`, latitude: lat, longitude: lon })
+    setPlace({ name: 'Custom location', latitude: lat, longitude: lon })
   }
 
   // Bonus: auto-detect the user's location with navigator.geolocation.
@@ -93,7 +93,7 @@ export default function App() {
         onUseMyLocation={useMyLocation}
         busy={lookingUp}
       />
-      <WeatherCard placeName={place.name} weather={weather} loading={loading || lookingUp} error={error} />
+      <WeatherCard place={place} weather={weather} loading={loading || lookingUp} error={error} />
     </main>
   )
 }
