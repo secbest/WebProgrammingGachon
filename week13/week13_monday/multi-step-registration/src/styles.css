@@ -70,3 +70,4 @@ textarea:disabled { opacity: .7; }
 .edit-row { grid-column: 1 / -1; }
 .edit-row + dd { display: none; }
 .notice { margin: 0 0 12px; }
+.check input[type="checkbox"], .check input[type="radio"] { flex: none; width: 1.1rem; height: 1.1rem; min-width: 0; padding: 0; margin: 0; accent-color: var(--accent); }

@@ -46,3 +46,4 @@ textarea:disabled { opacity: .7; }
 .small { font-size: .85rem; margin: 0; }
 .check { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
 .skills { border: 0; padding: 0; margin: 0; }
+.check input[type="checkbox"], .check input[type="radio"] { flex: none; width: 1.1rem; height: 1.1rem; min-width: 0; padding: 0; margin: 0; accent-color: var(--accent); }
