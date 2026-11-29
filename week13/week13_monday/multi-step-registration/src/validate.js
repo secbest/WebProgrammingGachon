@@ -27,3 +27,25 @@ const validators = [
 ]
 
 export const validateStep = (step, values) => validators[step](values)
+
+// First step (0-based) that is still invalid, or -1 when the whole form is valid.
+export function firstInvalidStep(values) {
+  for (let i = 0; i < STEPS.length; i++) {
+    if (Object.keys(validateStep(i, values)).length > 0) return i
+  }
+  return -1
+}
+
+// Simple password strength: one point each for length 8, length 12, mixed case, a digit and a symbol.
+export function passwordStrength(password) {
+  if (!password) return { score: 0, label: '' }
+  const points = [
+    password.length >= 8,
+    password.length >= 12,
+    /[a-z]/.test(password) && /[A-Z]/.test(password),
+    /\d/.test(password),
+    /[^A-Za-z0-9]/.test(password),
+  ].filter(Boolean).length
+  const score = Math.min(4, Math.max(1, points - (password.length < 8 ? 1 : 0)))
+  return { score, label: ['', 'Weak', 'Fair', 'Good', 'Strong'][score] }
+}

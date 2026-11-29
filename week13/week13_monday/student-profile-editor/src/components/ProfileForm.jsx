@@ -128,14 +128,14 @@ export default function ProfileForm({ onSubmit }) {
         {err('bio')}
       </div>
 
+      <SkillTags skills={values.skills} onChange={(skills) => setField('skills', skills)} />
+
       <div className="field">
         <label htmlFor="field-photo">Photo (image, max 2 MB)</label>
         <input id="field-photo" type="file" accept="image/*" onChange={handlePhoto} {...aria('photo')} />
         {values.photo && <img className="photo-preview" src={values.photo} alt="Selected photo preview" />}
         {err('photo')}
       </div>
-
-      <SkillTags skills={values.skills} onChange={(skills) => setField('skills', skills)} />
 
       <div className="row">
         <button type="submit" className="button">

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-// Stretch: skills as tags. Press Enter to add, click x to remove.
+// Skills as tags. Type a skill and press Enter (or click Add) to add it; click x to remove it.
 export default function SkillTags({ skills, onChange }) {
   const [draft, setDraft] = useState('')
 
@@ -11,23 +11,31 @@ export default function SkillTags({ skills, onChange }) {
   }
 
   return (
-    <div className="field">
-      <label htmlFor="skill-input">Skills (optional)</label>
-      <input
-        id="skill-input"
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault() // Enter adds a tag, it must not submit the form
-            add()
-          }
-        }}
-        placeholder="Type a skill and press Enter"
-        aria-describedby="skill-hint"
-      />
+    <fieldset className="field skills-box">
+      <legend>Skills</legend>
+      <div className="row">
+        <label className="sr-only" htmlFor="skill-input">
+          Add a skill
+        </label>
+        <input
+          id="skill-input"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault() // Enter adds a tag, it must not submit the form
+              add()
+            }
+          }}
+          placeholder="e.g. React, then press Enter"
+          aria-describedby="skill-hint"
+        />
+        <button type="button" className="button ghost" onClick={add} disabled={!draft.trim()}>
+          Add skill
+        </button>
+      </div>
       <p id="skill-hint" className="muted small">
-        Press Enter to add, use the x button to remove.
+        Press Enter or click Add. Use the x on a tag to remove it. {skills.length} added.
       </p>
       {skills.length > 0 && (
         <ul className="tags" aria-label="Skills">
@@ -42,6 +50,6 @@ export default function SkillTags({ skills, onChange }) {
           ))}
         </ul>
       )}
-    </div>
+    </fieldset>
   )
 }

@@ -64,3 +64,5 @@ textarea:disabled { opacity: .7; }
 .preview-major { color: #0e7490; font-weight: 700; }
 @media (prefers-color-scheme: dark) { .preview-major { color: #67e8f9; } }
 .preview-bio { margin: 14px 0 0; overflow-wrap: anywhere; }
+.skills-box { border: 1px dashed var(--line); border-radius: 12px; padding: 10px 14px 14px; }
+.skills-box legend { padding: 0 6px; }

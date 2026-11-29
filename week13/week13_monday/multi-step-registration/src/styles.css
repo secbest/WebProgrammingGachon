@@ -60,3 +60,13 @@ textarea:disabled { opacity: .7; }
 .summary dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
 .summary dt { color: var(--muted); }
 .summary dd { margin: 0; overflow-wrap: anywhere; }
+.strength { display: flex; align-items: center; gap: 10px; margin: -6px 0 12px; font-size: .9rem; }
+.strength-bar { width: 90px; height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--c, var(--line)) var(--w, 0%), var(--line) var(--w, 0%)); }
+.strength-bar.s1 { --c: #dc2626; --w: 25%; }
+.strength-bar.s2 { --c: #d97706; --w: 50%; }
+.strength-bar.s3 { --c: #2563eb; --w: 75%; }
+.strength-bar.s4 { --c: #16a34a; --w: 100%; }
+.link-btn { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.edit-row { grid-column: 1 / -1; }
+.edit-row + dd { display: none; }
+.notice { margin: 0 0 12px; }

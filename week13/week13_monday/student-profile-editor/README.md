@@ -6,7 +6,7 @@ Week 13 (Monday) React Forms homework (K0126002 Web Programming).
 - Validation: everything required, ID exactly 10 digits, bio at most 200 characters, photo must be an image under 2 MB (`src/validate.js`). Errors show next to each field and focus jumps to the first one.
 - Live bio counter: "X / 200" while typing
 - On submit: a "Profile Preview" card (`src/components/ProfilePreview.jsx`)
-- Stretch: skills as tags, Enter to add and x to remove (`src/components/SkillTags.jsx`)
+- Skills as tags: type a skill and press Enter or click "Add skill", x to remove; the tags also appear in the Profile Preview (`src/components/SkillTags.jsx`)
 
 Live demo: `demo/` (built output).
 
