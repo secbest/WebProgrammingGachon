@@ -1,0 +1,75 @@
+{
+  "source": "students.json",
+  "summary": {
+    "students": 5,
+    "classAverage": 71.93,
+    "highest": {
+      "name": "이서연",
+      "average": 93.33
+    },
+    "lowest": {
+      "name": "정우진",
+      "average": 47.67
+    },
+    "passing": 4,
+    "distribution": {
+      "A": 1,
+      "B": 1,
+      "C": 1,
+      "D": 1,
+      "F": 1
+    }
+  },
+  "students": [
+    {
+      "name": "김민준",
+      "scores": [
+        85,
+        92,
+        78
+      ],
+      "average": 85,
+      "grade": "B"
+    },
+    {
+      "name": "이서연",
+      "scores": [
+        95,
+        88,
+        97
+      ],
+      "average": 93.33,
+      "grade": "A"
+    },
+    {
+      "name": "박지호",
+      "scores": [
+        72,
+        68,
+        75
+      ],
+      "average": 71.67,
+      "grade": "C"
+    },
+    {
+      "name": "최수아",
+      "scores": [
+        65,
+        58,
+        63
+      ],
+      "average": 62,
+      "grade": "D"
+    },
+    {
+      "name": "정우진",
+      "scores": [
+        40,
+        55,
+        48
+      ],
+      "average": 47.67,
+      "grade": "F"
+    }
+  ]
+}

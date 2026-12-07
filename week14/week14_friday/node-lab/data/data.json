@@ -1,0 +1,11 @@
+{
+  "title": "Courses I am taking at Gachon University",
+  "updated": "2026-12-07",
+  "items": [
+    { "id": 1, "name": "Web Programming", "credits": 3 },
+    { "id": 2, "name": "Operating Systems", "credits": 3 },
+    { "id": 3, "name": "Database", "credits": 3 },
+    { "id": 4, "name": "Machine Learning Programming", "credits": 3 },
+    { "id": 5, "name": "Consumer Behavior", "credits": 3 }
+  ]
+}

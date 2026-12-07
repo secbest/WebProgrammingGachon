@@ -1,0 +1,7 @@
+# Dependencies: recreated from package.json with `npm install` (Exercise 4)
+node_modules/
+
+# Local settings: .env holds this machine's PORT. Commit .env.example instead.
+.env
+
+*.log

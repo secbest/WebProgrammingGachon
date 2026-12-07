@@ -1,0 +1,21 @@
+{
+  "name": "node-lab",
+  "version": "1.0.0",
+  "description": "Week 14 Friday lab: a simple Node.js server built with the http module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "keywords": [],
+  "author": "Jasper Teo Kheng Cher",
+  "license": "ISC",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "grade-calculator",
+  "version": "1.0.0",
+  "description": "Week 14 Friday practice challenge: a Student Grade Calculator CLI in Node.js",
+  "main": "grades.js",
+  "bin": { "grades": "grades.js" },
+  "scripts": {
+    "start": "node grades.js",
+    "ranking": "node grades.js --sort average",
+    "test": "node --test"
+  },
+  "author": "Jasper Teo Kheng Cher",
+  "license": "ISC",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  }
+}
