@@ -2,8 +2,9 @@
 
 A small web server built with Node's own `http` module (no Express).
 
-**Live demo:** https://secbest.github.io/WebProgrammingGachon/week14/week14_friday/node-lab/demo/index.html (a page that calls a running copy of this server and shows each real answer).
-To get your own public address for the server, see [`../DEPLOY.md`](../DEPLOY.md) (Render, free, about five minutes).
+**Live server (deployed on Render):** https://node-lab-6q8w.onrender.com/  (try `/time`, `/data?limit=2`, `/health`; free hosting, so the first request after a quiet period can take up to a minute)
+**Live tester page:** https://secbest.github.io/WebProgrammingGachon/week14/week14_friday/node-lab/demo/index.html (calls the deployed server and shows each real answer).
+To deploy your own copy, see [`../DEPLOY.md`](../DEPLOY.md) (Render, free, about five minutes).
 
 ## The six lab steps (+ bonus)
 
