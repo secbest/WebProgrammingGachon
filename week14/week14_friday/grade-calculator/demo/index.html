@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Grade Calculator (live demo)</title>
+  <meta name="description" content="Live browser version of the Node.js Student Grade Calculator CLI. It runs the same grading code.">
+  <style>
+    :root { --bg:#f6f8fd; --surface:#fff; --text:#1a2340; --muted:#475066; --line:#c8d4f0; --accent:#1a56db; --on-accent:#fff; --code:#0d1424; --code-text:#d7e3ff; --bad:#b91c1c; --focus:#b45309;
+            --A:#15803d; --B:#0e7490; --C:#a16207; --D:#7e22ce; --F:#b91c1c; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#0d1424; --surface:#162038; --text:#e8eeff; --muted:#b3bfdb; --line:#2c3b60; --accent:#8ab4ff; --on-accent:#0d1424; --code:#070c18; --bad:#fca5a5; --focus:#fbbf24;
+            --A:#86efac; --B:#67e8f9; --C:#fde047; --D:#d8b4fe; --F:#fca5a5; } }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, 'Segoe UI', Arial, sans-serif; line-height:1.6; color:var(--text); background:var(--bg); }
+    :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+    main { width:min(960px, 100% - 32px); margin:0 auto; padding:28px 0 56px; }
+    a { color:var(--accent); }
+    h1 { margin:6px 0 4px; } h2 { font-size:1.15rem; margin:0 0 8px; }
+    .muted { color:var(--muted); margin:0; }
+    .card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px 20px; margin:16px 0; }
+    label { font-weight:600; display:block; margin-bottom:4px; }
+    textarea, select { width:100%; font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
+    textarea { font-family: Consolas, monospace; font-size:.92rem; min-height:180px; }
+    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin-top:10px; }
+    .row > div { flex:1 1 180px; }
+    button { font:inherit; font-weight:700; cursor:pointer; padding:9px 18px; border-radius:10px; border:2px solid var(--accent); color:var(--on-accent); background:var(--accent); }
+    button.ghost { background:transparent; color:var(--accent); }
+    table { border-collapse:collapse; width:100%; }
+    th, td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--line); }
+    th { color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; }
+    td.num { text-align:right; font-variant-numeric: tabular-nums; }
+    .grade { font-weight:800; }
+    .grade-A { color:var(--A); } .grade-B { color:var(--B); } .grade-C { color:var(--C); } .grade-D { color:var(--D); } .grade-F { color:var(--F); }
+    .errors { border-color:var(--bad); } .errors ul { margin:6px 0 0; padding-left:20px; color:var(--bad); font-weight:600; }
+    .stats { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 12px; padding:0; list-style:none; }
+    .stats li { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:4px 12px; }
+    .dist div { display:flex; align-items:center; gap:10px; }
+    .bar { height:12px; border-radius:6px; background:var(--accent); min-width:2px; }
+    pre { background:var(--code); color:var(--code-text); border-radius:10px; padding:14px 16px; overflow-x:auto; font-size:.86rem; line-height:1.45; margin:0; }
+    .sr-only { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+  </style>
+</head>
+<body>
+<main>
+  <p><a href="../../../index.html">&larr; Week 14</a></p>
+  <h1>Student Grade Calculator <span class="muted">(live demo)</span></h1>
+  <p class="muted">The Week 14 Friday practice challenge was a Node.js command-line program. This page is the same program in your browser: it loads the very same
+    <code>lib/grades.js</code>, <code>lib/validate.js</code> and <code>lib/table.js</code> files (bundled by <code>build-demo.js</code>), so the averages, grades,
+    checks and table are produced by the code that the CLI uses. Edit the students and see the result change.</p>
+
+  <section class="card" aria-labelledby="in">
+    <h2 id="in">1. students.json</h2>
+    <label for="json">Students (JSON): name and three scores from 0 to 100</label>
+    <textarea id="json" spellcheck="false"></textarea>
+    <div class="row">
+      <div>
+        <label for="sort">Sort by</label>
+        <select id="sort">
+          <option value="input">Order in the file</option>
+          <option value="average">Average, highest first (ranking)</option>
+          <option value="name">Name (Korean order)</option>
+        </select>
+      </div>
+      <button type="button" id="run">Calculate</button>
+      <button type="button" id="reset" class="ghost">Reset example</button>
+    </div>
+  </section>
+
+  <section class="card errors" id="errors" role="alert" hidden aria-labelledby="err-title">
+    <h2 id="err-title">Please fix students.json</h2>
+    <ul id="error-list"></ul>
+  </section>
+
+  <div id="results" hidden>
+    <section class="card" aria-labelledby="res">
+      <h2 id="res">2. Results</h2>
+      <ul class="stats" id="stats" aria-label="Summary"></ul>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Scores</th><th class="num">Average</th><th>Grade</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <h3 style="margin:16px 0 6px;font-size:1rem">Grade distribution</h3>
+      <div class="dist" id="dist"></div>
+    </section>
+
+    <section class="card" aria-labelledby="cli">
+      <h2 id="cli">3. The table the command line prints</h2>
+      <p class="muted" style="margin-bottom:8px">Produced by the same <code>renderTable</code> function. The Korean names line up because each cell is padded by its display width.</p>
+      <pre><code id="cli-table"></code></pre>
+    </section>
+
+    <section class="card" aria-labelledby="out">
+      <h2 id="out">4. grades.json (what the program writes)</h2>
+      <pre><code id="json-out"></code></pre>
+      <p style="margin-top:10px"><button type="button" id="download" class="ghost">Download grades.json</button></p>
+    </section>
+  </div>
+
+  <p class="muted">Source: <a href="https://github.com/secbest/WebProgrammingGachon/tree/main/week14/week14_friday/grade-calculator">grade-calculator on GitHub</a> (run it with <code>node grades.js</code>).</p>
+</main>
+
+<script src="grades-bundle.js"></script>
+<script>
+  (function () {
+    var L = window.GradeLib
+    var EXAMPLE = [
+      { name: '김민준', scores: [85, 92, 78] },
+      { name: '이서연', scores: [95, 88, 97] },
+      { name: '박지호', scores: [72, 68, 75] },
+      { name: '최수아', scores: [65, 58, 63] },
+      { name: '정우진', scores: [40, 55, 48] }
+    ]
+    var $ = function (id) { return document.getElementById(id) }
+    var lastReport = null
+    // one student per line keeps the example short and easy to edit
+    function pretty(list) { return '[\n' + list.map(function (s) { return '  ' + JSON.stringify(s) }).join(',\n') + '\n]' }
+
+    function el(tag, cls, text) {
+      var node = document.createElement(tag)
+      if (cls) node.className = cls
+      if (text !== undefined) node.textContent = text // textContent, never innerHTML: names come from the textarea
+      return node
+    }
+
+    function showErrors(list) {
+      $('errors').hidden = list.length === 0
+      var ul = $('error-list')
+      ul.replaceChildren.apply(ul, list.map(function (m) { return el('li', '', m) }))
+      $('results').hidden = list.length > 0
+    }
+
+    function calculate() {
+      var data
+      try {
+        data = JSON.parse($('json').value)
+      } catch (err) {
+        lastReport = null
+        return showErrors(['This is not valid JSON: ' + err.message])
+      }
+      var problems = L.validateStudents(data)
+      if (problems.length) { lastReport = null; return showErrors(problems) }
+      showErrors([])
+
+      var results = L.sortResults(data.map(L.gradeStudent), $('sort').value)
+      var summary = L.summarize(results)
+      lastReport = { source: 'students.json', summary: summary, students: results }
+
+      // summary chips
+      var stats = $('stats'); stats.replaceChildren()
+      ;[
+        'Class average: ' + summary.classAverage.toFixed(2),
+        'Highest: ' + summary.highest.name + ' (' + summary.highest.average.toFixed(2) + ')',
+        'Lowest: ' + summary.lowest.name + ' (' + summary.lowest.average.toFixed(2) + ')',
+        'Passing: ' + summary.passing + '/' + summary.students
+      ].forEach(function (t) { stats.appendChild(el('li', '', t)) })
+
+      // results table
+      var body = $('rows'); body.replaceChildren()
+      results.forEach(function (r, i) {
+        var tr = el('tr')
+        tr.appendChild(el('td', '', String(i + 1)))
+        tr.appendChild(el('td', '', r.name))
+        tr.appendChild(el('td', '', r.scores.join(', ')))
+        tr.appendChild(el('td', 'num', r.average.toFixed(2)))
+        tr.appendChild(el('td', 'grade grade-' + r.grade, r.grade))
+        body.appendChild(tr)
+      })
+
+      // distribution bars
+      var dist = $('dist'); dist.replaceChildren()
+      L.GRADES.forEach(function (g) {
+        var row = el('div')
+        row.appendChild(el('strong', 'grade-' + g, g))
+        var bar = el('span', 'bar'); bar.style.width = (summary.distribution[g] / summary.students * 100) + '%'; bar.style.minWidth = summary.distribution[g] ? '8px' : '0'
+        row.appendChild(bar)
+        row.appendChild(el('span', '', String(summary.distribution[g])))
+        dist.appendChild(row)
+      })
+
+      // the CLI table, produced by the real renderTable
+      var rows = results.map(function (r, i) { return Object.assign({ rank: i + 1 }, r) })
+      $('cli-table').textContent = L.renderTable(rows, [
+        { title: '#', align: 'right', cell: function (r) { return { text: String(r.rank) } } },
+        { title: 'Name', align: 'left', cell: function (r) { return { text: r.name } } },
+        { title: 'Scores', align: 'left', cell: function (r) { return { text: r.scores.join(', ') } } },
+        { title: 'Average', align: 'right', cell: function (r) { return { text: r.average.toFixed(2) } } },
+        { title: 'Grade', align: 'left', cell: function (r) { return { text: r.grade } } }
+      ])
+
+      $('json-out').textContent = JSON.stringify(lastReport, null, 2)
+    }
+
+    $('run').addEventListener('click', calculate)
+    $('sort').addEventListener('change', calculate)
+    $('json').addEventListener('input', calculate) // recalculates as you type
+    $('reset').addEventListener('click', function () { $('json').value = pretty(EXAMPLE); calculate() })
+    $('download').addEventListener('click', function () {
+      if (!lastReport) return
+      var blob = new Blob([JSON.stringify(lastReport, null, 2) + '\n'], { type: 'application/json' })
+      var a = document.createElement('a')
+      a.href = URL.createObjectURL(blob); a.download = 'grades.json'; a.click()
+      URL.revokeObjectURL(a.href)
+    })
+
+    $('json').value = pretty(EXAMPLE)
+    calculate()
+  })()
+</script>
+</body>
+</html>

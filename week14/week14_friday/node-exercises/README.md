@@ -3,6 +3,8 @@
 The four study-guide questions are written-answer questions. Exercises 2, 3 and 4 also come with code, so I made all four
 **runnable**: each answer is proved with real output.
 
+**Live page:** https://secbest.github.io/WebProgrammingGachon/week14/week14_friday/node-exercises/demo/index.html (the answers, the real output of each script, and an interactive `exports` demo; rebuild it with `npm run build:demo`).
+
 ```
 npm run ex1      npm run ex2      npm run ex3      npm run ex4      npm run all      npm test
 ```

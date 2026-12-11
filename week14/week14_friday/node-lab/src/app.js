@@ -1,5 +1,5 @@
 const fs = require('fs/promises')
-const { DATA_FILE } = require('./config')
+const { DATA_FILE, readOrigins } = require('./config')
 const { sendJson, sendText } = require('./respond')
 
 // The request handler lives here (not in server.js) so the tests can use it without opening a fixed port.
@@ -53,7 +53,7 @@ const routes = {
   },
 }
 
-function createApp({ dataFile = DATA_FILE, logger = console.log } = {}) {
+function createApp({ dataFile = DATA_FILE, logger = console.log, origins = readOrigins() } = {}) {
   return async function handle(req, res) {
     const started = Date.now()
     const url = new URL(req.url, 'http://localhost')
@@ -61,8 +61,21 @@ function createApp({ dataFile = DATA_FILE, logger = console.log } = {}) {
     // One log line per request, written when the response has been sent (so the status code is known).
     res.on('finish', () => logger(`${new Date().toISOString()}  ${req.method} ${url.pathname}  ${res.statusCode}  ${Date.now() - started}ms`))
 
+    // CORS: lets a web page on another address (the live demo on github.io) read the answers in the browser.
+    const origin = req.headers.origin
+    const allowed = origins === null || (origin && origins.includes(origin))
+    if (allowed) {
+      res.setHeader('Access-Control-Allow-Origin', origins === null ? '*' : origin)
+      if (origins !== null) res.setHeader('Vary', 'Origin')
+      res.setHeader('Access-Control-Expose-Headers', 'Allow') // otherwise the browser hides the Allow header of a 405 answer from the page
+    }
+
     try {
       const route = routes[url.pathname]
+      if (req.method === 'OPTIONS') { // the browser's "may I?" check
+        res.writeHead(204, { 'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS', 'Access-Control-Max-Age': '600' })
+        return res.end()
+      }
       if (!route) return sendText(res, 404, 'Not Found')
       if (req.method !== 'GET' && req.method !== 'HEAD') {
         return sendText(res, 405, 'Method Not Allowed', { Allow: 'GET, HEAD' })

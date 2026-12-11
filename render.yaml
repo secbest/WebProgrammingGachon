@@ -1,0 +1,14 @@
+# Render "Blueprint": deploys the Week 14 Friday Node.js lab server as a live web service.
+# How to use it: see week14/week14_friday/DEPLOY.md
+services:
+  - type: web
+    name: node-lab
+    runtime: node
+    plan: free
+    rootDir: week14/week14_friday/node-lab # the server lives in this folder of the repo
+    buildCommand: npm install
+    startCommand: npm start # node server.js; Render provides PORT, the server reads it from the environment
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

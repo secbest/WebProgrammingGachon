@@ -121,3 +121,19 @@ test('CLI: helpful errors and exit code 1 for a missing file, broken JSON, bad s
   assert.match(run(['--sort'], dir).stderr, /needs a value/)
   fs.rmSync(dir, { recursive: true })
 })
+
+test('the browser demo bundle runs the same code as the CLI (same results for the same students)', () => {
+  const vm = require('vm')
+  const ctx = { window: {} }
+  vm.createContext(ctx)
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'demo', 'grades-bundle.js'), 'utf8'), ctx)
+  const browser = ctx.window.GradeLib
+
+  const students = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'students.json'), 'utf8'))
+  const viaCli = sortResults(students.map(gradeStudent), 'average')
+  const viaBrowser = browser.sortResults(students.map(browser.gradeStudent), 'average')
+  assert.deepEqual(JSON.parse(JSON.stringify(viaBrowser)), viaCli)
+  assert.deepEqual(JSON.parse(JSON.stringify(browser.summarize(viaBrowser))), summarize(viaCli))
+  assert.deepEqual(JSON.parse(JSON.stringify(browser.validateStudents([{ name: '', scores: [101] }]))), validateStudents([{ name: '', scores: [101] }]))
+  assert.equal(browser.displayWidth('김민준'), displayWidth('김민준'))
+})

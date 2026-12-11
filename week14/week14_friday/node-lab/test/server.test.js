@@ -5,7 +5,7 @@ const fs = require('fs')
 const os = require('os')
 const path = require('path')
 const { createApp } = require('../src/app')
-const { readPort } = require('../src/config')
+const { readPort, readOrigins } = require('../src/config')
 
 // Each test talks to a real server on a random free port (listen(0)), so nothing here needs port 3000 to be free.
 const quiet = () => {}
@@ -83,6 +83,29 @@ test('GET /data is a 500 when the file is missing or not valid JSON', async () =
     assert.ok((await res.json()).error)
     s.close()
   }
+})
+
+test('CORS: by default any page may read the answers (read-only demo API); OPTIONS answers 204', async () => {
+  const res = await fetch(`${base}/time`, { headers: { Origin: 'https://secbest.github.io' } })
+  assert.equal(res.headers.get('access-control-allow-origin'), '*')
+  assert.equal(res.headers.get('access-control-expose-headers'), 'Allow')
+  const pre = await fetch(`${base}/time`, { method: 'OPTIONS' })
+  assert.equal(pre.status, 204)
+})
+
+test('CORS: with ALLOWED_ORIGINS only the listed site is allowed', async () => {
+  const s = http.createServer(createApp({ logger: quiet, origins: ['https://secbest.github.io'] }))
+  await new Promise((resolve) => s.listen(0, resolve))
+  const url = `http://localhost:${s.address().port}/time`
+  assert.equal((await fetch(url, { headers: { Origin: 'https://secbest.github.io' } })).headers.get('access-control-allow-origin'), 'https://secbest.github.io')
+  assert.equal((await fetch(url, { headers: { Origin: 'https://evil.example' } })).headers.get('access-control-allow-origin'), null)
+  s.close()
+})
+
+test('readOrigins: empty or * means every site, a list is split', () => {
+  assert.equal(readOrigins(undefined), null)
+  assert.equal(readOrigins('*'), null)
+  assert.deepEqual(readOrigins('https://a.test, https://b.test'), ['https://a.test', 'https://b.test'])
 })
 
 test('readPort: default, valid, and invalid values', () => {

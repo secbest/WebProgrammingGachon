@@ -2,6 +2,9 @@
 
 A small web server built with Node's own `http` module (no Express).
 
+**Live demo:** https://secbest.github.io/WebProgrammingGachon/week14/week14_friday/node-lab/demo/index.html (a page that calls a running copy of this server and shows each real answer).
+To get your own public address for the server, see [`../DEPLOY.md`](../DEPLOY.md) (Render, free, about five minutes).
+
 ## The six lab steps (+ bonus)
 
 | # | Step | Where |
@@ -54,7 +57,8 @@ The server prints one log line per request:
 - **Safe configuration:** an invalid `PORT` (`abc`, `70000`) stops the server with a clear message and exit code 1; "port already in use" is explained; `.env` is git-ignored and `.env.example` is committed
 - **Request logging** (method, path, status, time)
 - **Safety net:** an unexpected error becomes a `500` response instead of crashing the process; `Ctrl+C` shuts down gracefully
-- **Tests:** `npm test` runs 9 tests with Node's built-in test runner against a real server on a random free port (no extra libraries)
+- **CORS:** a page on another address (the live tester on github.io) may read the answers; `Access-Control-Expose-Headers: Allow` lets it see the `Allow` header of a 405 too. Set `ALLOWED_ORIGINS` to restrict it
+- **Tests:** `npm test` runs 12 tests with Node's built-in test runner against a real server on a random free port (no extra libraries)
 
 ## Project layout
 

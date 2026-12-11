@@ -12,6 +12,8 @@ A Node.js script (`grades.js`) that:
 node grades.js
 ```
 
+**Live demo:** https://secbest.github.io/WebProgrammingGachon/week14/week14_friday/grade-calculator/demo/index.html is the same program in the browser: `build-demo.js` bundles the very same `lib/` files, so the page and the command line cannot disagree (a test checks it). Rebuild it with `npm run build:demo`.
+
 ## Real output
 
 ```
@@ -43,7 +45,7 @@ Results written to grades.json
 - **Colours** (green A ... red F) only in a real terminal; off with `--no-color` or the `NO_COLOR` variable, so redirected output stays clean
 - **Grade from the rounded average:** the average is rounded to 2 decimals first and the grade is worked out from that number, so the table can never show "90.00" next to a B
 - **Code split into small modules:** `lib/grades.js` (calculation), `lib/validate.js`, `lib/table.js` (printing), `grades.js` (command line)
-- **11 tests** with Node's built-in runner (`npm test`), including the CLI itself and the grade boundaries 89.99 / 90 / 79.99 / 80 ...
+- **12 tests** with Node's built-in runner (`npm test`), including the CLI itself and the grade boundaries 89.99 / 90 / 79.99 / 80 ...
 
 ## Files
 

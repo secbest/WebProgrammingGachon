@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Node.js Lab Server (live API tester)</title>
+  <meta name="description" content="Live tester for the Week 14 Node.js lab server: call each route and see the real status code, headers and body.">
+  <style>
+    :root { --bg:#f6f8fd; --surface:#fff; --text:#1a2340; --muted:#475066; --line:#c8d4f0; --accent:#1a56db; --on-accent:#fff; --code:#0d1424; --code-text:#d7e3ff; --bad:#b91c1c; --good:#15803d; --warn:#a16207; --focus:#b45309; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#0d1424; --surface:#162038; --text:#e8eeff; --muted:#b3bfdb; --line:#2c3b60; --accent:#8ab4ff; --on-accent:#0d1424; --code:#070c18; --bad:#fca5a5; --good:#86efac; --warn:#fde047; --focus:#fbbf24; } }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, 'Segoe UI', Arial, sans-serif; line-height:1.6; color:var(--text); background:var(--bg); }
+    :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+    main { width:min(900px, 100% - 32px); margin:0 auto; padding:28px 0 56px; }
+    a { color:var(--accent); }
+    h1 { margin:6px 0 4px; } h2 { font-size:1.15rem; margin:0 0 8px; }
+    .muted { color:var(--muted); margin:0; }
+    .card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px 20px; margin:16px 0; }
+    label { font-weight:600; display:block; margin-bottom:4px; }
+    input { width:100%; font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
+    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:end; }
+    .row > div { flex:1 1 280px; }
+    button { font:inherit; font-weight:700; cursor:pointer; padding:7px 14px; border-radius:10px; border:2px solid var(--accent); color:var(--on-accent); background:var(--accent); }
+    button.ghost { background:transparent; color:var(--accent); }
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    .routes { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 0; padding:0; list-style:none; }
+    .status { display:inline-flex; align-items:center; gap:8px; font-weight:600; }
+    .dot { width:11px; height:11px; border-radius:50%; background:var(--line); }
+    .dot.on { background:var(--good); } .dot.off { background:var(--bad); } .dot.wait { background:var(--warn); }
+    pre { background:var(--code); color:var(--code-text); border-radius:10px; padding:12px 14px; overflow-x:auto; font-size:.86rem; line-height:1.45; margin:8px 0; white-space:pre-wrap; word-break:break-word; }
+    .s2xx { color:var(--good); } .s4xx, .s5xx, .serr { color:var(--bad); }
+    .res { border-top:1px solid var(--line); padding-top:10px; margin-top:12px; }
+    .res h3 { margin:0; font-size:1rem; }
+    code { font-family: Consolas, monospace; }
+    p code { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:0 5px; }
+  </style>
+</head>
+<body>
+<main>
+  <p><a href="../../../index.html">&larr; Week 14</a></p>
+  <h1>Node.js lab server <span class="muted">(live API tester)</span></h1>
+  <p class="muted">The Week 14 Friday lab is a small web server written with Node's <code>http</code> module. Node servers cannot run on GitHub Pages, so this page calls
+    a <strong>real running copy of the server</strong> and shows you exactly what it answers: status code, content-type and body. Source:
+    <a href="https://github.com/secbest/WebProgrammingGachon/tree/main/week14/week14_friday/node-lab">node-lab on GitHub</a>.</p>
+
+  <section class="card" aria-labelledby="srv">
+    <h2 id="srv">1. Server</h2>
+    <div class="row">
+      <div>
+        <label for="base">Server address</label>
+        <input id="base" type="url" placeholder="https://your-deployed-server.example.com   or   http://localhost:3000" autocomplete="off" spellcheck="false">
+      </div>
+      <button type="button" id="check">Check server</button>
+    </div>
+    <p class="status" role="status" aria-live="polite"><span class="dot" id="dot" aria-hidden="true"></span><span id="status-text">Enter the address of the server.</span></p>
+    <p class="muted" id="hint" hidden></p>
+  </section>
+
+  <section class="card" aria-labelledby="try">
+    <h2 id="try">2. Call a route</h2>
+    <p class="muted">Each button sends a real request. The answers match the lab's target: <code>GET /</code> &rarr; 200 Welcome, <code>GET /time</code> &rarr; 200 JSON, anything else &rarr; 404 Not Found.</p>
+    <ul class="routes" id="routes"></ul>
+    <div id="results" aria-live="polite"></div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script>
+  (function () {
+    var ROUTES = [
+      { method: 'GET', path: '/', note: 'Welcome' },
+      { method: 'GET', path: '/time', note: 'current time as JSON' },
+      { method: 'GET', path: '/time?tz=Asia/Seoul', note: 'extra: local time' },
+      { method: 'GET', path: '/data?limit=2', note: 'bonus: JSON file read with fs' },
+      { method: 'GET', path: '/health', note: 'extra: uptime' },
+      { method: 'GET', path: '/other', note: '404 for everything else' },
+      { method: 'POST', path: '/', note: 'extra: 405 Method Not Allowed' }
+    ]
+    var $ = function (id) { return document.getElementById(id) }
+    var base = $('base')
+    var saved = ''
+    try { saved = localStorage.getItem('node-lab-server-url') || '' } catch (e) { /* storage blocked */ }
+    base.value = window.LAB_SERVER_URL || saved
+
+    function baseUrl() { return base.value.trim().replace(/\/+$/, '') }
+    function setStatus(kind, text) { $('dot').className = 'dot ' + kind; $('status-text').textContent = text }
+    function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n }
+
+    // Free hosting puts an idle server to sleep; the first request can take about a minute while it wakes up.
+    function request(method, path, onSlow) {
+      var controller = new AbortController()
+      var timeout = setTimeout(function () { controller.abort() }, 70000)
+      var slow = setTimeout(function () { if (onSlow) onSlow() }, 4000)
+      var started = performance.now()
+      return fetch(baseUrl() + path, { method: method, signal: controller.signal, cache: 'no-store' }).then(function (res) {
+        return res.text().then(function (body) { return { res: res, body: body, ms: Math.round(performance.now() - started) } })
+      }).finally(function () { clearTimeout(timeout); clearTimeout(slow) })
+    }
+
+    function failureText(err) {
+      if (err.name === 'AbortError') return 'No answer after 70 seconds.'
+      return 'Could not reach the server. Is the address right, and is the server running?'
+    }
+
+    function check() {
+      if (!baseUrl()) return setStatus('off', 'Enter the address of the server.')
+      try { localStorage.setItem('node-lab-server-url', baseUrl()) } catch (e) { /* ignore */ }
+      setStatus('wait', 'Checking...')
+      $('hint').hidden = true
+      request('GET', '/health', function () {
+        setStatus('wait', 'Still waiting: a free server may need up to a minute to wake up...')
+      }).then(function (r) {
+        if (!r.res.ok) return setStatus('off', 'The server answered ' + r.res.status + ' for /health.')
+        var info = {}
+        try { info = JSON.parse(r.body) } catch (e) { /* not JSON */ }
+        setStatus('on', 'Server is up' + (info.uptimeSeconds !== undefined ? ' (running for ' + info.uptimeSeconds + 's)' : '') + ', answered in ' + r.ms + ' ms.')
+      }).catch(function (err) {
+        setStatus('off', failureText(err))
+        $('hint').hidden = false
+        $('hint').textContent = 'To run it yourself: in the node-lab folder run "npm install" then "npm start", and enter http://localhost:3000 above.'
+      })
+    }
+
+    function call(route) {
+      if (!baseUrl()) { setStatus('off', 'Enter the address of the server first.'); base.focus(); return }
+      var box = el('div', 'res')
+      var title = el('h3', '', route.method + ' ' + route.path)
+      var wait = el('p', 'muted', 'Waiting for the server...')
+      box.appendChild(title); box.appendChild(wait)
+      $('results').insertBefore(box, $('results').firstChild)
+      request(route.method, route.path, function () { wait.textContent = 'Still waiting: a free server may need up to a minute to wake up...' }).then(function (r) {
+        wait.remove()
+        var cls = 's' + String(r.res.status)[0] + 'xx'
+        var line = el('p', ''); line.appendChild(el('strong', cls, r.res.status + ' ' + (r.res.statusText || ''))); line.appendChild(document.createTextNode('   ' + (r.res.headers.get('content-type') || 'no content-type') + '   ' + r.ms + ' ms'))
+        box.appendChild(line)
+        var allow = r.res.headers.get('allow'); if (allow) box.appendChild(el('p', 'muted', 'Allow: ' + allow))
+        var shown = r.body
+        try { shown = JSON.stringify(JSON.parse(r.body), null, 2) } catch (e) { /* plain text */ }
+        box.appendChild(el('pre', '', shown)) // textContent: whatever the server sends is shown as text
+      }).catch(function (err) {
+        wait.remove()
+        box.appendChild(el('p', 'serr', failureText(err)))
+      })
+    }
+
+    ROUTES.forEach(function (route) {
+      var li = el('li'); var b = el('button', route.method === 'GET' ? '' : 'ghost', route.method + ' ' + route.path)
+      b.title = route.note; b.type = 'button'
+      b.addEventListener('click', function () { call(route) })
+      li.appendChild(b); $('routes').appendChild(li)
+    })
+    $('check').addEventListener('click', check)
+    base.addEventListener('keydown', function (e) { if (e.key === 'Enter') check() })
+    if (baseUrl()) check()
+  })()
+</script>
+</body>
+</html>

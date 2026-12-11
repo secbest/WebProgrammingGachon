@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Node.js Practice Exercises 1-4 (live page)</title>
+  <meta name="description" content="Week 14 Friday Node.js practice exercises with answers, real output from running the scripts, and a live CommonJS exports demo.">
+  <style>
+    :root { --bg:#f6f8fd; --surface:#fff; --text:#1a2340; --muted:#475066; --line:#c8d4f0; --accent:#1a56db; --on-accent:#fff; --code:#0d1424; --code-text:#d7e3ff; --bad:#b91c1c; --good:#15803d; --focus:#b45309; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#0d1424; --surface:#162038; --text:#e8eeff; --muted:#b3bfdb; --line:#2c3b60; --accent:#8ab4ff; --on-accent:#0d1424; --code:#070c18; --bad:#fca5a5; --good:#86efac; --focus:#fbbf24; } }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, 'Segoe UI', Arial, sans-serif; line-height:1.6; color:var(--text); background:var(--bg); }
+    :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+    main { width:min(920px, 100% - 32px); margin:0 auto; padding:28px 0 56px; }
+    a { color:var(--accent); }
+    h1 { margin:6px 0 4px; } h2 { font-size:1.2rem; margin:0 0 8px; } h3 { font-size:1rem; margin:14px 0 6px; }
+    .muted { color:var(--muted); margin:0; }
+    .card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px 20px; margin:18px 0; }
+    .eyebrow { color:var(--muted); font-size:.8rem; text-transform:uppercase; letter-spacing:.08em; font-weight:700; margin:0 0 2px; }
+    details { margin:10px 0; } summary { cursor:pointer; font-weight:700; color:var(--accent); }
+    pre { background:var(--code); color:var(--code-text); border-radius:10px; padding:12px 14px; overflow-x:auto; font-size:.84rem; line-height:1.45; margin:8px 0; }
+    code { font-family: Consolas, monospace; }
+    p code { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:0 5px; }
+    .tag { display:inline-block; font-size:.78rem; font-weight:700; border:1px solid var(--line); border-radius:999px; padding:0 10px; color:var(--muted); background:var(--bg); }
+    .demo { border:1px dashed var(--accent); border-radius:12px; padding:12px 16px; margin-top:12px; }
+    .demo h3 { margin-top:0; }
+    button { font:inherit; font-weight:700; cursor:pointer; padding:7px 16px; border-radius:10px; border:2px solid var(--accent); color:var(--on-accent); background:var(--accent); margin:0 8px 8px 0; }
+    button.ghost { background:transparent; color:var(--accent); }
+    table { border-collapse:collapse; width:100%; margin-top:8px; } th, td { text-align:left; padding:5px 10px; border-bottom:1px solid var(--line); } td.num { text-align:right; font-variant-numeric:tabular-nums; }
+    .ok { color:var(--good); font-weight:700; } .no { color:var(--bad); font-weight:700; }
+    .sr-only { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+  </style>
+</head>
+<body>
+<main>
+  <p><a href="../../../index.html">&larr; Week 14</a></p>
+  <h1>Node.js practice exercises 1&ndash;4 <span class="muted">(live page)</span></h1>
+  <p class="muted">These exercises are about Node.js, which runs on a computer, not in a web page. So each answer below shows the <strong>real output of the script</strong>,
+    captured by running it with Node <span id="node-version"></span> on <span id="built-at"></span> (nothing is typed by hand), together with its source code.
+    Exercise 2 is also <strong>fully interactive</strong>, because it needs no files, and exercise 3 has a browser version you can try on a folder of your own.
+    The runnable project is on <a href="https://github.com/secbest/WebProgrammingGachon/tree/main/week14/week14_friday/node-exercises">GitHub</a> (<code>npm run all</code>).</p>
+
+  <section class="card" aria-labelledby="q1">
+    <p class="eyebrow">Exercise 1</p>
+    <h2 id="q1">What is the main difference between <code>readFileSync</code> and <code>readFile</code>?</h2>
+    <details open><summary>Show answer</summary>
+      <p><code>readFileSync</code> is synchronous: it blocks the Node.js process until the file is completely read. All other code waits.</p>
+      <p><code>readFile</code> (or <code>fs/promises</code> <code>readFile</code> with <code>await</code>) is asynchronous: it starts the read operation and immediately returns control to the event loop. Node can handle other requests while waiting for the file. Use async methods in servers to avoid blocking.</p>
+    </details>
+    <h3>Real output <span class="tag">ex1-readfile.js</span></h3>
+    <pre><code id="out-ex1"></code></pre>
+    <p class="muted">The "heartbeat" is a timer that should tick every millisecond. While <code>readFileSync</code> reads a 60&nbsp;MB file the timer is frozen; during the async read it keeps ticking.</p>
+    <details><summary>Show the source code</summary><pre><code id="src-ex1"></code></pre></details>
+  </section>
+
+  <section class="card" aria-labelledby="q2">
+    <p class="eyebrow">Exercise 2</p>
+    <h2 id="q2">What is the difference between <code>module.exports</code> and <code>exports</code> in CommonJS?</h2>
+    <details open><summary>Show answer</summary>
+      <p><code>exports</code> is a reference to <code>module.exports</code>. You can add properties to <code>exports</code>: <code>exports.add = (a, b) => a + b</code> works fine.</p>
+      <p>But if you reassign <code>exports</code> directly (<code>exports = function () {}</code>) you break the reference and nothing gets exported. When exporting a single value, always use <code>module.exports = ...</code> directly.</p>
+    </details>
+    <div class="demo">
+      <h3>Try it: load each module the way Node does</h3>
+      <p class="muted">The three files below are the real ones from the project. The page runs them inside the same wrapper Node uses
+        (<code>function (exports, require, module, ...)</code>) and shows what <code>require()</code> would return.</p>
+      <div>
+        <button type="button" data-mod="mathGood">exports.add = ... (works)</button>
+        <button type="button" data-mod="mathBroken" class="ghost">exports = function () {} (broken)</button>
+        <button type="button" data-mod="mathSingle" class="ghost">module.exports = function () {} (works)</button>
+      </div>
+      <p class="muted">Source of the file you loaded:</p>
+      <pre><code id="mod-src">(press a button)</code></pre>
+      <p role="status" id="mod-result"><strong>require() returns:</strong> <span id="mod-value">(press a button)</span></p>
+    </div>
+    <h3>Real output <span class="tag">ex2-exports.js</span></h3>
+    <pre><code id="out-ex2"></code></pre>
+  </section>
+
+  <section class="card" aria-labelledby="q3">
+    <p class="eyebrow">Exercise 3</p>
+    <h2 id="q3">Write a Node.js script that reads all files in the current directory and prints their names and sizes.</h2>
+    <details open><summary>Show answer</summary>
+      <p>Use <code>fs/promises</code>: <code>readdir</code> lists the names, <code>stat</code> gives each size, and <code>isFile()</code> skips folders. The full script is below, with a few extras (sorted by size, readable sizes, a total).</p>
+    </details>
+    <h3>Real output <span class="tag">ex3-list-files.js</span></h3>
+    <pre><code id="out-ex3"></code></pre>
+    <details><summary>Show the source code</summary><pre><code id="src-ex3"></code></pre></details>
+    <div class="demo">
+      <h3>Try the same idea in your browser</h3>
+      <p class="muted">A web page cannot use <code>fs</code>, but it can list a folder you choose. Nothing is uploaded: the files are only read by your own browser.</p>
+      <label for="folder"><strong>Choose a folder</strong></label><br>
+      <input type="file" id="folder" webkitdirectory>
+      <div id="folder-result" role="status"></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="q4">
+    <p class="eyebrow">Exercise 4</p>
+    <h2 id="q4">Why should <code>node_modules</code> be added to <code>.gitignore</code>?</h2>
+    <details open><summary>Show answer</summary>
+      <p><code>node_modules</code> can contain hundreds of thousands of files and many megabytes of data. It is completely reproducible by running <code>npm install</code> from <code>package.json</code>. Committing it would make the repository huge, slow to clone, and potentially include platform-specific binary files that differ between operating systems.</p>
+    </details>
+    <h3>Real output <span class="tag">ex4-gitignore.js</span></h3>
+    <pre><code id="out-ex4"></code></pre>
+    <details><summary>Show the source code</summary><pre><code id="src-ex4"></code></pre></details>
+  </section>
+</main>
+
+<script src="data.js"></script>
+<script>
+  (function () {
+    var D = window.EXERCISE_DATA
+    var $ = function (id) { return document.getElementById(id) }
+    $('node-version').textContent = D.node
+    $('built-at').textContent = D.builtAt.slice(0, 10)
+    ;['ex1', 'ex2', 'ex3', 'ex4'].forEach(function (k) { $('out-' + k).textContent = D.outputs[k] })
+    ;['ex1', 'ex3', 'ex4'].forEach(function (k) { $('src-' + k).textContent = D.sources[k] })
+
+    // ---- Exercise 2: run the REAL module files inside the wrapper Node puts around every CommonJS file.
+    function describe(value) {
+      if (typeof value === 'function') return '[Function: ' + (value.name || 'anonymous') + ']   (typeof is "function")'
+      if (value && typeof value === 'object') {
+        var keys = Object.keys(value)
+        return keys.length === 0 ? '{}   <- an EMPTY object: nothing was exported' : '{ ' + keys.map(function (k) { return k + ': [' + typeof value[k] + ']' }).join(', ') + ' }'
+      }
+      return String(value)
+    }
+    function load(source) {
+      var module = { exports: {} }
+      var exports = module.exports // Node starts with: exports === module.exports
+      var wrapper = new Function('exports', 'require', 'module', '__filename', '__dirname', source)
+      wrapper(exports, function () { throw new Error('require() is not needed in these modules') }, module, 'math.js', '.')
+      return module.exports // ONLY this is what require() hands back
+    }
+    document.querySelectorAll('[data-mod]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var source = D.sources[btn.dataset.mod]
+        $('mod-src').textContent = source
+        var result = load(source)
+        var text = describe(result)
+        if (typeof result === 'function') text += '   ->  add(2, 3) = ' + result(2, 3)
+        else if (typeof result.add === 'function') text += '   ->  add(2, 3) = ' + result.add(2, 3)
+        $('mod-value').textContent = text
+      })
+    })
+
+    // ---- Exercise 3: the browser version (File API instead of fs)
+    function formatSize(bytes) { // same rule as ex3-list-files.js
+      if (bytes < 1024) return bytes + ' B'
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB'
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MB'
+    }
+    $('folder').addEventListener('change', function (e) {
+      var all = Array.prototype.slice.call(e.target.files)
+      // only the files directly inside the chosen folder, like readdir + isFile() (sub-folders are skipped)
+      var files = all.filter(function (f) { return f.webkitRelativePath.split('/').length === 2 }).sort(function (a, b) { return b.size - a.size || a.name.localeCompare(b.name) })
+      var box = $('folder-result'); box.replaceChildren()
+      if (files.length === 0) { var p = document.createElement('p'); p.textContent = '(no files directly in that folder)'; box.appendChild(p); return }
+      var table = document.createElement('table')
+      var head = table.createTHead().insertRow()
+      ;['Name', 'Bytes', 'Size'].forEach(function (t) { var th = document.createElement('th'); th.textContent = t; head.appendChild(th) })
+      var body = table.createTBody(); var total = 0
+      files.forEach(function (f) {
+        total += f.size
+        var row = body.insertRow()
+        row.insertCell().textContent = f.name
+        var b = row.insertCell(); b.className = 'num'; b.textContent = f.size
+        row.insertCell().textContent = formatSize(f.size)
+      })
+      box.appendChild(table)
+      var sum = document.createElement('p'); sum.textContent = files.length + ' file(s), ' + formatSize(total) + ' in total'; box.appendChild(sum)
+    })
+  })()
+</script>
+</body>
+</html>

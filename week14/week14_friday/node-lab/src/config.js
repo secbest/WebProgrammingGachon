@@ -17,6 +17,14 @@ function readPort(raw = process.env.PORT) {
   return port
 }
 
+// Which websites may call this API from a browser (CORS). By default ANY site may: every route is a harmless read-only GET,
+// so a live demo page on github.io can talk to a deployed copy of the server. Set ALLOWED_ORIGINS=https://a.com,https://b.com
+// in .env (or the hosting service's settings) to restrict it.
+function readOrigins(raw = process.env.ALLOWED_ORIGINS) {
+  if (!raw || raw.trim() === '*') return null // null = allow every origin
+  return raw.split(',').map((o) => o.trim()).filter(Boolean)
+}
+
 const DATA_FILE = path.join(__dirname, '..', 'data', 'data.json')
 
-module.exports = { DEFAULT_PORT, DATA_FILE, readPort }
+module.exports = { DEFAULT_PORT, DATA_FILE, readPort, readOrigins }
